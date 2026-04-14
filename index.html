@@ -1,133 +1,192 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html>
 <head>
-<meta charset="UTF-8">
-<title>给林泽洋的表白</title>
+<meta charset="utf-8">
+<title>给林泽洋的终极表白</title>
 
 <style>
-body {
-    margin: 0;
-    overflow: hidden;
-    background: black;
-    font-family: "微软雅黑";
-    color: white;
+body{
+    margin:0;
+    background:black;
+    overflow:hidden;
+    font-family:微软雅黑;
 }
 
-#text {
-    position: absolute;
-    top: 40%;
-    width: 100%;
-    text-align: center;
-    font-size: 30px;
-    opacity: 0;
-    transition: 2s;
+/* 文字 */
+#text{
+    position:absolute;
+    top:35%;
+    width:100%;
+    text-align:center;
+    color:white;
+    font-size:28px;
+    z-index:2;
 }
 
-button {
-    position: absolute;
-    bottom: 50px;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 12px 30px;
-    font-size: 18px;
-    border: none;
-    border-radius: 20px;
-    background: pink;
-    color: white;
-    cursor: pointer;
+/* 按钮 */
+.btn{
+    position:absolute;
+    bottom:120px;
+    padding:12px 25px;
+    border:none;
+    border-radius:25px;
+    font-size:18px;
+    z-index:3;
 }
-canvas {
-    position: absolute;
+
+#yes{
+    left:30%;
+    background:pink;
+    color:white;
+}
+
+#no{
+    right:30%;
+    background:white;
 }
 </style>
 </head>
+
 <body>
 
-<audio autoplay loop>
-    <source src="https://www.ytmp3.cn/down/74134.mp3">
+<div id="text">点击屏幕开始 ❤️</div>
+
+<button id="yes" class="btn" style="display:none;">答应我 ❤️</button>
+<button id="no" class="btn" style="display:none;">再考虑一下 😏</button>
+
+<audio id="bgm" loop>
+<source src="https://www.ytmp3.cn/down/74134.mp3">
 </audio>
 
-<div id="text"></div>
-
-<button onclick="startLove()">点我一下 ❤️</button>
-
 <script>
+
+// 表白台词（打字机）
 let texts = [
-"林泽洋 💖",
-"我喜欢你已经很久了…",
-"不是一时兴起，是越来越喜欢",
-"你出现之后，我的世界都变亮了✨",
-"我想陪你很久很久",
-"你愿意成为我最重要的人吗？❤️",
-"—— 来自一个偷偷喜欢你的人"
+"林泽洋 ❤️",
+"有些话我想了很久...",
+"还是决定认真告诉你",
+"我真的很喜欢你",
+"不是一时兴起",
+"是越来越离不开你",
+"你让我的世界变得特别✨",
+"所以...",
+"你愿意做我对象吗？❤️"
 ];
 
-let i = 0;
+let i=0;
+let j=0;
 
-function startLove(){
-    document.querySelector("button").style.display = "none";
+// 点击开始
+document.body.onclick=function(){
+    document.getElementById("bgm").play();
+    document.body.onclick=null;
     showText();
 }
 
+// 打字机效果
 function showText(){
-    if(i < texts.length){
-        let t = document.getElementById("text");
-        t.innerHTML = texts[i];
-        t.style.opacity = 1;
+    let t=document.getElementById("text");
 
-        setTimeout(()=>{
-            t.style.opacity = 0;
+    if(i<texts.length){
+        if(j<texts[i].length){
+            t.innerHTML+=texts[i][j];
+            j++;
+            setTimeout(showText,80);
+        }else{
+            j=0;
             i++;
-            setTimeout(showText,1000);
-        },2500);
+            setTimeout(()=>{
+                t.innerHTML="";
+                showText();
+            },1200);
+        }
+    }else{
+        showButtons();
     }
 }
-</script>
-<script>
-let canvas = document.createElement("canvas");
-document.body.appendChild(canvas);
-let ctx = canvas.getContext("2d");
 
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
-
-let hearts = [];
-
-function Heart(){
-    this.x = Math.random() * canvas.width;
-    this.y = Math.random() * canvas.height;
-    this.size = Math.random() * 20 + 10;
-    this.speed = Math.random() * 1 + 0.5;
+// 显示按钮
+function showButtons(){
+    document.getElementById("yes").style.display="block";
+    document.getElementById("no").style.display="block";
 }
 
-Heart.prototype.draw = function(){
-    ctx.fillStyle = "pink";
+// 点同意
+document.getElementById("yes").onclick=function(){
+    document.getElementById("text").innerHTML="我就知道你也喜欢我 ❤️";
+    explodeHearts();
+}
+
+// 拒绝按钮会跑
+let noBtn=document.getElementById("no");
+noBtn.onmouseover=noBtn.onclick=function(){
+    let x=Math.random()*(window.innerWidth-100);
+    let y=Math.random()*(window.innerHeight-100);
+    noBtn.style.left=x+"px";
+    noBtn.style.top=y+"px";
+}
+
+// 爱心爆炸
+function explodeHearts(){
+    for(let i=0;i<50;i++){
+        hearts.push(new Heart(true));
+    }
+}
+
+// 爱心背景
+let canvas=document.createElement("canvas");
+document.body.appendChild(canvas);
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+canvas.style.position="absolute";
+canvas.style.top=0;
+canvas.style.left=0;
+canvas.style.zIndex=1;
+canvas.style.pointerEvents="none";
+
+let ctx=canvas.getContext("2d");
+let hearts=[];
+
+function Heart(explode=false){
+    this.x=window.innerWidth/2;
+    this.y=window.innerHeight/2;
+    this.size=Math.random()*10+5;
+    this.speedX=explode?(Math.random()-0.5)*8:0;
+    this.speedY=explode?(Math.random()-0.5)*8:(Math.random()*1+0.5);
+}
+
+Heart.prototype.draw=function(){
+    ctx.fillStyle="pink";
     ctx.beginPath();
-    ctx.arc(this.x, this.y, this.size/2, 0, Math.PI*2);
+    ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
     ctx.fill();
 }
 
-function init(){
-    for(let i=0;i<100;i++){
-        hearts.push(new Heart());
-    }
+// 初始化
+for(let i=0;i<80;i++){
+    hearts.push(new Heart());
 }
 
+// 动画
 function animate(){
     ctx.clearRect(0,0,canvas.width,canvas.height);
     hearts.forEach(h=>{
-        h.y += h.speed;
-        if(h.y > canvas.height){
-            h.y = 0;
-            h.x = Math.random() * canvas.width;
+        h.x+=h.speedX||0;
+        h.y+=h.speedY;
+
+        if(h.y>canvas.height){
+            h.y=0;
+            h.x=Math.random()*canvas.width;
         }
+
         h.draw();
     });
     requestAnimationFrame(animate);
 }
-
-init();
 animate();
+
 </script>
 
 </body>
